@@ -5,6 +5,9 @@ services:
       args:
         # Set to false to skip openai-whisper (~2 GB) when using Whisper API mode.
         INSTALL_WHISPER: ${INSTALL_WHISPER:-true}
+        # PyTorch CUDA variant — must match the host GPU driver.
+        # cu121 = driver ≥ 525 (default), cu118 = driver ≥ 450, cpu = no GPU.
+        CUDA_VERSION: ${CUDA_VERSION:-cu121}
     image: meetiq:latest
     ports:
       - "8501:8501"
@@ -44,6 +47,18 @@ services:
     # work on Linux as well.
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+    # ── GPU (NVIDIA) ──────────────────────────────────────────────────────────
+    # Exposes all available NVIDIA GPUs to the container for CUDA-accelerated
+    # Whisper transcription.  Requires nvidia-container-toolkit on the host.
+    # Remove this section if no GPU is present.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
 
     restart: unless-stopped
 

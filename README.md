@@ -101,6 +101,35 @@ Verify it worked:
 docker info            # should succeed without sudo
 ```
 
+**Linux / Windows WSL2 — NVIDIA GPU support**
+
+To use the GPU for Whisper transcription, install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) on the host:
+
+```bash
+# Add the NVIDIA package repository
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
+  | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \
+  | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' \
+  | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+
+sudo apt-get update && sudo apt-get install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+```
+
+Verify the GPU is visible inside Docker:
+
+```bash
+docker run --rm --gpus all nvidia/cuda:12.1.0-base-ubuntu22.04 nvidia-smi
+```
+
+> **CUDA version:** The default build uses `cu121` (CUDA 12.1), which requires NVIDIA driver ≥ 525. If your driver is older, pass `CUDA_VERSION=cu118` (driver ≥ 450) when building:
+> ```bash
+> CUDA_VERSION=cu118 docker compose up --build
+> ```
+> To check your driver version: `nvidia-smi`
+
 ### 1. Clone and configure
 
 ```bash

@@ -1,13 +1,19 @@
-# ── Build argument ────────────────────────────────────────────────────────────
-# Set INSTALL_WHISPER=false to skip the openai-whisper package and its PyTorch
-# dependency (~2 GB).  Do this when you plan to use Whisper API mode instead of
-# the local CLI.  Default: true (full standalone image).
+# ── Build arguments ───────────────────────────────────────────────────────────
+# INSTALL_WHISPER — set to false to skip openai-whisper and its PyTorch
+#   dependency (~2 GB) when using Whisper API mode instead of the local CLI.
+#
+# CUDA_VERSION — PyTorch CUDA variant to install when INSTALL_WHISPER=true.
+#   Must match the CUDA version supported by the host GPU driver.
+#   Common values: cu121 (driver ≥ 525, default), cu118 (driver ≥ 450).
+#   Set to cpu to force a CPU-only build (no GPU, smaller image).
 ARG INSTALL_WHISPER=true
+ARG CUDA_VERSION=cu121
 
 # ── Base image ────────────────────────────────────────────────────────────────
 FROM python:3.11-slim
 
 ARG INSTALL_WHISPER
+ARG CUDA_VERSION
 
 # ── System dependencies ───────────────────────────────────────────────────────
 # ffmpeg  — required by openai-whisper for audio decoding
@@ -25,10 +31,19 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Install openai-whisper for local transcription (large: ~2 GB with PyTorch).
-# Skip with --build-arg INSTALL_WHISPER=false when using Whisper API mode.
+# Install openai-whisper for local transcription.
+# PyTorch must be installed first with the correct CUDA variant so that the
+# openai-whisper package does not pull in the CPU-only torch build.
+# CUDA_VERSION controls the wheel index (cu121, cu118, or cpu).
 RUN if [ "$INSTALL_WHISPER" = "true" ]; then \
-        pip install --no-cache-dir openai-whisper; \
+        if [ "$CUDA_VERSION" = "cpu" ]; then \
+            pip install --no-cache-dir torch \
+                --index-url https://download.pytorch.org/whl/cpu; \
+        else \
+            pip install --no-cache-dir torch \
+                --index-url https://download.pytorch.org/whl/${CUDA_VERSION}; \
+        fi \
+        && pip install --no-cache-dir openai-whisper; \
     fi
 
 # ── Application source ────────────────────────────────────────────────────────
