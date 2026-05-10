@@ -153,6 +153,32 @@ docker compose exec app python -m src.cli search "action items"
 | `./outputs/` | `/app/outputs/` | Generated summary `.md` files |
 | `./config/` | `/app/config/` | `settings.yml` and `prompts.yml` |
 
+The five bind-mount directories (`LISTEN`, `recordings`, `transcriptions`, `outputs`, `config`) are created automatically in the project root when you first run `docker compose up`. You can access them directly from your host machine — no need to enter the container.
+
+The two named volumes (`app_data`, `whisper_models`) are managed by Docker internally. If you prefer to map them to specific folders on your machine instead, replace the named-volume entries in `docker-compose.yml`:
+
+```yaml
+# Default (Docker-managed named volumes):
+volumes:
+  - app_data:/app/data
+  - whisper_models:/root/.cache/whisper
+
+# Replace with absolute host paths to pin them to a local folder:
+volumes:
+  - /your/local/path/data:/app/data
+  - /your/local/path/whisper-cache:/root/.cache/whisper
+```
+
+On **Windows** use a drive-letter path:
+
+```yaml
+volumes:
+  - C:/MeetIQ/data:/app/data
+  - C:/MeetIQ/whisper-cache:/root/.cache/whisper
+```
+
+> The `data` folder contains `meetiq.db` (the SQLite database) and `search_index.pkl`. Mapping it to a local path makes manual backups straightforward and keeps your meeting data visible outside Docker.
+
 ### Stopping and restarting
 
 ```bash
