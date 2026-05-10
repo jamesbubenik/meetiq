@@ -1,0 +1,63 @@
+Automation Planning Meeting - Q2 2026
+Date: 2026-05-01
+Attendees: Kenji Watanabe (QA Automation Lead), Dana Park (Platform Engineer), Priya Nair (QA Lead), Eli Rosenberg (Engineering Manager), Carmen Reyes (DevOps)
+
+---
+
+Eli [EM]: Morning everyone. The agenda today is automation backlog prioritization, the self-service test data tooling proposal, and CI/CD quality gates. Kenji, can you lead us through the backlog?
+
+Kenji [Automation Lead]: Sure. We have 43 items in the automation backlog. I've categorized them into three tiers: Tier 1 is critical-path regression coverage we don't have yet, Tier 2 is expanding existing suites, and Tier 3 is nice-to-have exploratory test automation.
+
+Eli [EM]: What's the Tier 1 gap?
+
+Kenji [Automation Lead]: We're missing automation for the billing and invoicing flow entirely. It's one of our highest-traffic user paths and we have zero automated coverage. Every release, QA manually tests it, which takes 6 hours. That's a risk because manual testing introduces human error.
+
+Priya [QA Lead]: Confirmed — and last sprint we had a regression in the invoice PDF generation that manual testing caught, but only because Kenji happened to be testing that area. We got lucky.
+
+Eli [EM]: The team agreed to prioritize billing and invoicing automation as the top Tier 1 item for Q2. Kenji, what resources do you need?
+
+Kenji [Automation Lead]: I need 2 weeks of focused time and access to a dedicated test data environment. The test data is actually the bigger problem — currently we're reusing the same 5 test accounts, which causes test interference.
+
+Dana [Platform Eng]: That's exactly why I proposed the test data generation service. The idea is a self-service tool where engineers can spin up isolated test account snapshots on demand via a simple CLI.
+
+Priya [QA Lead]: I love that idea. Right now we have a blocker every time two engineers need to run integration tests simultaneously — they collide on the shared accounts.
+
+Eli [EM]: Let's move forward with the proposal. Dana should complete the test data generation service design document by next Friday and share with the team for review.
+
+Dana [Platform Eng]: Dana will also prototype the CLI interface in the same sprint so we can get early feedback from the QA team.
+
+Carmen [DevOps]: Speaking of CI/CD — can we talk about quality gates? Right now our pipeline just runs tests and reports pass/fail. We have no enforcement of coverage thresholds or performance benchmarks.
+
+Eli [EM]: What are you proposing?
+
+Carmen [DevOps]: I think we should implement three quality gates: a code coverage gate (minimum 80% for new code), a test duration gate (fail the build if test suite exceeds 15 minutes), and a critical defect gate (block merge if any P1 defect is open against the target branch).
+
+Priya [QA Lead]: I strongly support the critical defect gate. We've had P1s open while merges continued — that's how regressions ship.
+
+Kenji [Automation Lead]: The coverage gate is a concern for me though. We're currently at 67% coverage. If we enforce 80% overnight, every PR will fail.
+
+Carmen [DevOps]: We'd phase it in. The team agreed to implement quality gates in two phases: Phase 1 (next sprint) adds the critical defect gate and build duration gate. Phase 2 (following sprint) adds the coverage gate with a ramp from 67% to 80% over 4 weeks.
+
+Eli [EM]: Good compromise. Carmen will configure the Phase 1 quality gates in the CI pipeline by end of next sprint.
+
+Dana [Platform Eng]: I'll need the test suite to run faster before the duration gate kicks in. Currently our integration tests take 22 minutes. Dana should parallelize the integration test suite to run under 15 minutes by end of Q2.
+
+Priya [QA Lead]: There's also a risk with the test data service — if it goes down during a CI run, all tests that depend on dynamic test accounts will fail. We need a fallback.
+
+Dana [Platform Eng]: Good point. I'll design the service with a static fallback — if the service is unavailable, tests fall back to the current shared accounts. Dana will document the fallback strategy in the design doc.
+
+Carmen [DevOps]: One more item — the automation for deployment smoke tests. Right now after every deploy, DevOps manually runs a checklist of 20 smoke tests. We need that automated.
+
+Kenji [Automation Lead]: Kenji will create an automated post-deployment smoke test suite by end of Q2. I'll use the same framework as the regression suite.
+
+Eli [EM]: Good. Let's also make sure we set up monitoring on the automation suite itself. If the automation starts flaking, we need to know immediately.
+
+Priya [QA Lead]: Agreed. I'll follow up with Kenji on a flakiness monitoring dashboard. We'll revisit the quality gate configuration at the next engineering review.
+
+Eli [EM]: Perfect. Confirmed actions: Dana on test data service, Carmen on quality gates, Kenji on billing automation and smoke tests. Next check-in is in two weeks. Let's monitor test coverage metrics weekly and check back in if the numbers aren't trending upward.
+
+Kenji [Automation Lead]: Will do. I'll send a weekly coverage report to the team every Monday morning.
+
+Eli [EM]: Thanks everyone.
+
+---

@@ -1,0 +1,55 @@
+Cutover Status Meeting - Phase 2 Migration
+Date: 2026-04-29
+Attendees: Jordan Mills (Migration Lead), Anita Sharma (Data Engineering), Chris Vega (Infrastructure), Tamika Brooks (Site Readiness), Roland Nguyen (Program Manager)
+
+---
+
+Roland [PM]: Morning team. We're 5 days out from the Phase 2 cutover window. Let's go through the backlog and confirm ownership. Jordan, can you kick us off?
+
+Jordan [Migration Lead]: Sure. Overall status is YELLOW. We've completed 78% of the migration tasks. The remaining 22% are mostly in the data validation layer and site readiness checks. The concern is that we haven't finished validating the transformed data sets for the legacy accounts.
+
+Anita [Data Engineering]: The data validation issue is a blocker. We found a problem with the account mapping script — it's not correctly handling accounts that were merged last year. About 340 accounts are affected. I need to patch the mapping logic and rerun validation.
+
+Roland [PM]: How long will the patch take?
+
+Anita [Data Engineering]: Anita needs to deliver the patched mapping script by Wednesday. Revalidation should take another 24 hours in the pipeline, so we'd have results by Thursday morning.
+
+Roland [PM]: That's tight but workable. Chris, what's the infrastructure status?
+
+Chris [Infrastructure]: We're green on infrastructure. The target environment is provisioned, network routing is configured, and the load balancers are tested. One risk though — the DNS cutover requires a 4-hour TTL drain. If we start cutting over at midnight Friday, traffic might not fully migrate until 4 AM Saturday.
+
+Jordan [Migration Lead]: That's the same risk we flagged in Phase 1. The team agreed to schedule the DNS cutover at 10 PM Thursday so the TTL drain completes before the maintenance window opens.
+
+Roland [PM]: Confirmed — the team decided to move the DNS cutover start to 10 PM Thursday to allow for TTL drain.
+
+Chris [Infrastructure]: Chris will update the runbook to reflect the 10 PM Thursday DNS cutover schedule by end of day tomorrow.
+
+Tamika [Site Readiness]: Site readiness is my concern area. We have 12 sites that need to confirm their local IT contacts are available during the cutover window. As of this morning, only 7 have confirmed. I'm worried we'll have sites go dark with no local support.
+
+Roland [PM]: What's the plan?
+
+Tamika [Site Readiness]: Tamika will send escalation notices to the 5 unconfirmed sites by noon today and follow up by phone if we don't hear back by 3 PM.
+
+Jordan [Migration Lead]: We should also have a contingency — if a site can't confirm support, do we delay their cutover?
+
+Roland [PM]: Good point. The team agreed that any site without confirmed IT coverage will be deferred to the secondary cutover window the following weekend.
+
+Tamika [Site Readiness]: I'll update the site readiness tracker accordingly. Tamika should complete the site readiness matrix by Thursday EOD.
+
+Anita [Data Engineering]: One more issue — the batch job that runs nightly to sync the legacy system to the new system is currently failing. It's been broken since Monday due to a credential rotation. That means we have 3 days of sync gap.
+
+Jordan [Migration Lead]: That's a risk — if we don't close that gap before cutover, we'll have data inconsistencies. Anita needs to fix the batch sync job and backfill the 3-day gap before Thursday night.
+
+Anita [Data Engineering]: Agreed. I will resolve the credential issue today and run a manual backfill tonight.
+
+Roland [PM]: Good. Let's also confirm the rollback plan is documented. Chris, is the rollback runbook up to date?
+
+Chris [Infrastructure]: Not fully. I'll update the rollback runbook with Phase 2-specific steps. Chris will complete the rollback documentation by Wednesday noon.
+
+Roland [PM]: Perfect. So our key blockers are: the account mapping script, the batch sync fix, and the site readiness matrix. If all three are resolved by Thursday EOD, we are GO for Friday midnight cutover. We'll revisit cutover readiness at the Thursday check-in.
+
+Jordan [Migration Lead]: Agreed. I'll monitor the data pipeline overnight and report any issues first thing tomorrow.
+
+Roland [PM]: Good. Let's check back in Thursday morning to confirm final go/no-go.
+
+---

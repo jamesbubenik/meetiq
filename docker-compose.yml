@@ -1,0 +1,62 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Set to false to skip openai-whisper (~2 GB) when using Whisper API mode.
+        INSTALL_WHISPER: ${INSTALL_WHISPER:-true}
+    image: meetiq:latest
+    ports:
+      - "8501:8501"
+
+    # ── Volumes ───────────────────────────────────────────────────────────────
+    volumes:
+      # Named volume: SQLite database and search index (internal, managed by Docker)
+      - app_data:/app/data
+
+      # Named volume: Whisper model cache (avoids re-downloading on container restart)
+      - whisper_models:/root/.cache/whisper
+
+      # Bind mounts: user-facing directories accessible on the host machine
+      - ./LISTEN:/app/LISTEN               # drop audio files here for auto-processing
+      - ./recordings:/app/recordings       # audio files after processing
+      - ./transcriptions:/app/transcriptions # generated transcript .txt files
+      - ./outputs:/app/outputs             # generated summary .md files
+      - ./config:/app/config               # settings.yml and prompts.yml
+
+    # ── Environment ───────────────────────────────────────────────────────────
+    environment:
+      # Redirect DB and search index into the named volume.
+      DB_PATH: /app/data/meetiq.db
+      SEARCH_INDEX_PATH: /app/data/search_index.pkl
+
+      # LLM connection — defaults point to a local server running on the host.
+      # Override these in your .env file or by setting them in the shell before
+      # running docker compose up.
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://host.docker.internal:1234/v1}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-not-needed-for-local}
+      OPENAI_MODEL: ${OPENAI_MODEL:-local-model}
+
+    # ── Host resolution ───────────────────────────────────────────────────────
+    # Allows the container to reach services (LM Studio, Ollama, etc.) running
+    # on the host machine via the hostname `host.docker.internal`.
+    # Docker Desktop on Mac/Windows adds this automatically; this entry makes it
+    # work on Linux as well.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+
+# ── Named volumes ─────────────────────────────────────────────────────────────
+volumes:
+  app_data:
+    driver: local
+  whisper_models:
+    driver: local

@@ -1,0 +1,37 @@
+listen:
+  directory: LISTEN
+  stable_secs: 3
+
+chunking:
+  chunk_size: 500
+  overlap: 50
+llm:
+  mode: openai_compatible
+  openai_compatible:
+    api_key: not-needed-for-local
+    base_url: http://localhost:1234/v1
+    max_tokens: 32000
+    model: qwen3.5-4b-claude-4.6-opus-reasoning-distilled-v2
+    temperature: 0.1
+    timeout: 120
+output:
+  directory: outputs
+storage:
+  db_path: meetiq.db
+  search_index_path: search_index.pkl
+transcription:
+  local_whisper:
+    device: cuda
+    language: ''
+    model: turbo
+    task: transcribe
+    threads: 0
+  mode: local
+  recordings_dir: recordings
+  transcriptions_dir: transcriptions
+  whisper:
+    api_key: ''
+    base_url: https://api.openai.com/v1
+    language: ''
+    model: whisper-1
+    timeout: 300

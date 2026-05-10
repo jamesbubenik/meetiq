@@ -1,0 +1,71 @@
+# Version control
+.git
+.github
+.gitignore
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv
+venv
+env
+ENV
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Data files — handled by Docker volumes at runtime
+*.db
+*.sqlite
+*.sqlite3
+*.pkl
+
+# Generated outputs — handled by bind mounts
+outputs/*
+!outputs/.gitkeep
+transcriptions/*
+!transcriptions/.gitkeep
+recordings/*
+!recordings/.gitkeep
+LISTEN/*
+!LISTEN/.gitkeep
+
+# Audio files (large; should not be baked into the image)
+*.mp3
+*.m4a
+*.wav
+*.ogg
+*.webm
+*.mp4
+*.mpeg
+*.mpga
+
+# Development and testing
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+requirements-dev.txt
+
+# Documentation and project files (not needed at runtime)
+docs/
+screenshots/
+*.md
+!CLAUDE.md
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Claude Code
+.claude/

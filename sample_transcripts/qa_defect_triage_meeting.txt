@@ -1,0 +1,59 @@
+QA Defect Triage Meeting - Sprint 24
+Date: 2026-04-30
+Attendees: Priya Nair (QA Lead), Kenji Watanabe (Senior QA Engineer), Fatima Al-Hassan (Dev Lead), Brandon Cole (Backend Dev), Simone Torres (Frontend Dev)
+
+---
+
+Priya [QA Lead]: Let's get through the triage list. We have 14 open defects from Sprint 24. I want to categorize each by severity, assign ownership, and flag any test blockers. Kenji, can you walk us through the list?
+
+Kenji [QA]: Sure. Starting with the criticals: DEF-1042 — the checkout flow is broken for users who have a saved payment method older than 12 months. It's causing a 500 error at the payment gateway.
+
+Fatima [Dev Lead]: That's a critical issue. The payment gateway integration is calling a deprecated endpoint. Brandon, you need to patch the payment gateway integration to use the updated endpoint.
+
+Brandon [Backend]: Confirmed. Brandon will fix the payment gateway endpoint issue and have it deployed to staging by tomorrow noon.
+
+Priya [QA Lead]: Good. That's a test blocker — we can't run the checkout regression suite until that's fixed. Kenji will retest DEF-1042 once Brandon's fix is deployed.
+
+Kenji [QA]: Next — DEF-1047: the product image carousel is not rendering on Safari 17. It works on Chrome and Firefox. This is a P2.
+
+Simone [Frontend]: That's a known issue with the CSS scroll-snap behavior on Safari. I already have a fix in progress. Simone should complete the Safari carousel fix and merge by Wednesday.
+
+Priya [QA Lead]: Priya needs to add DEF-1047 to the Safari-specific regression suite after Simone's fix is merged.
+
+Kenji [QA]: DEF-1051: the admin dashboard is not displaying audit logs for multi-tenant accounts. This one has been sitting open for two sprints. The impact is that compliance teams can't verify access logs.
+
+Fatima [Dev Lead]: That's a significant issue from a compliance perspective. Fatima should investigate the audit log query for multi-tenant scoping and provide a root cause analysis by end of week.
+
+Priya [QA Lead]: Agreed — let's escalate that to HIGH severity given the compliance risk. Risk: The audit log gap could result in a compliance finding if discovered during a security review.
+
+Fatima [Dev Lead]: Acknowledged. We'll treat it as a blocker for the next production push.
+
+Kenji [QA]: DEF-1055: the mobile push notification service is sending duplicate notifications. We've seen reports from 3 users in beta.
+
+Brandon [Backend]: I know what that is — there's a race condition in the notification deduplication logic. Brandon will fix the deduplication logic in the notification service by Thursday.
+
+Priya [QA Lead]: We need a new test case for that one. Kenji should write an automated test for notification deduplication and add it to the regression suite by Friday.
+
+Kenji [QA]: Will do. Also — we have a gap in our automation coverage. DEF-1058 and DEF-1061 were both caught by manual testing only. We have zero automated coverage for the guest checkout flow.
+
+Priya [QA Lead]: That's an automation gap we need to address. Kenji will write automated end-to-end tests for the guest checkout flow by next sprint.
+
+Simone [Frontend]: I can help with that — the frontend selectors for the guest flow are all data-testid tagged. It should be straightforward to automate.
+
+Priya [QA Lead]: Good. Let's also talk about the flaky test issue. We have 7 tests in the CI pipeline that are intermittently failing. It's creating noise and causing people to ignore pipeline failures, which is a risk.
+
+Fatima [Dev Lead]: Agreed — if engineers start ignoring red builds, we could ship a regression. Fatima needs to triage the flaky tests and either fix or quarantine them by Wednesday.
+
+Priya [QA Lead]: The team decided to implement a flaky test quarantine policy: any test that fails more than 20% of runs in a week gets quarantined and a GitHub issue is automatically created for it.
+
+Brandon [Backend]: Can we automate the quarantine process?
+
+Kenji [QA]: I can look into that — there are tools that integrate with pytest for this. I'll follow up with a recommendation by next Monday.
+
+Priya [QA Lead]: Good. Let's also make sure we revisit our severity definitions — there's been some inconsistency. I'll share an updated severity matrix before the next triage meeting.
+
+Fatima [Dev Lead]: That would be helpful. Let's check back in next Wednesday on the compliance audit log issue — that's the one I'm most concerned about.
+
+Priya [QA Lead]: Agreed. Meeting wrap-up: key blockers are DEF-1042 (payment gateway), DEF-1051 (audit logs). Priority fixes needed this week. Next triage is scheduled for next Monday.
+
+---

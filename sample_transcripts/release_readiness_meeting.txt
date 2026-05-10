@@ -1,0 +1,55 @@
+Release Readiness Review - v4.2.0
+Date: 2026-04-28
+Attendees: Sarah Chen (PM), Marcus Webb (Engineering Lead), Priya Nair (QA Lead), Devon Patel (DevOps), Lisa Tran (Product Owner)
+
+---
+
+Sarah [PM]: Good morning everyone. Today we're doing our go/no-go review for the v4.2.0 release scheduled for this Friday. Let's start with a status check from each team.
+
+Marcus [Engineering]: Engineering is mostly green. We merged the last feature branch yesterday and we have 3 open defects remaining. Two of them are P2s and one is a P3. The P3 is cosmetic and we agreed to defer it to v4.2.1.
+
+Priya [QA Lead]: We completed regression testing on 94% of test cases. There are 2 remaining test suites that blocked because the staging environment was unreachable this morning. That's a blocker we need to resolve before we can sign off.
+
+Devon [DevOps]: The staging environment issue is a known problem — there's a misconfiguration in the load balancer that I need to fix. I will resolve the staging environment load balancer issue by end of day today.
+
+Sarah [PM]: Good. Devon, can you confirm when QA can rerun those blocked suites?
+
+Devon [DevOps]: Once I push the fix, it should be stable within an hour. QA should be able to resume by 2 PM at the latest.
+
+Priya [QA Lead]: That works. We will rerun the blocked regression suites once staging is restored and confirm sign-off by EOD today.
+
+Lisa [Product Owner]: From a product perspective, the new dashboard feature has been validated by two key customers in UAT. They flagged one concern — the export functionality doesn't support CSV for large datasets. I'm worried that could impact our enterprise accounts.
+
+Marcus [Engineering]: That's a known limitation. We discussed this last sprint and the team agreed to add CSV export to the v4.2.1 backlog. It's not a release blocker for 4.2.0.
+
+Sarah [PM]: Confirmed — the team decided to defer CSV export to v4.2.1 and proceed with v4.2.0 as planned.
+
+Lisa [Product Owner]: I'm okay with that as long as we communicate it to the affected accounts before launch. Lisa needs to send release communication to enterprise accounts by Thursday.
+
+Sarah [PM]: Agreed. Also, Priya, what's the risk with those two remaining P2 defects?
+
+Priya [QA Lead]: Risk: The P2 defect in the authentication module could impact users with SSO enabled if triggered by a specific edge case. The dev team approved a workaround — disable legacy SSO fallback in the config — but it's a risk if any customers are still using that path.
+
+Marcus [Engineering]: Marcus will reach out to the enterprise accounts team to confirm no active customers use legacy SSO fallback by Wednesday EOD.
+
+Sarah [PM]: That's an important action item. Devon, any risks on the deployment side?
+
+Devon [DevOps]: There's a potential risk with the database migration script. It's been tested in staging but we haven't done a dry run on production-scale data. Could impact cutover time if it runs longer than expected.
+
+Marcus [Engineering]: Devon should run a production-scale migration dry run in the staging environment by Thursday. We need those timing metrics before we commit to the Friday maintenance window.
+
+Devon [DevOps]: Agreed. I will run the migration dry run and report timing results to the team by Thursday noon.
+
+Sarah [PM]: Good. Let's capture the go/no-go: we are provisionally GO for Friday, contingent on staging being fixed and QA sign-off by EOD today, plus the SSO check from Marcus.
+
+Lisa [Product Owner]: Follow up with me on the SSO findings — I may need to draft a customer notice if there's any exposure.
+
+Priya [QA Lead]: I'll follow up with the full QA sign-off report by 5 PM today.
+
+Sarah [PM]: Perfect. Next meeting to check in will be Thursday at 10 AM. If any of these blockers aren't resolved, we'll discuss pushing to next week. Let's revisit the migration risk at that Thursday check-in.
+
+Marcus [Engineering]: Agreed. I'll also monitor the build pipeline overnight — we had a flaky test earlier that I want to confirm is resolved.
+
+Sarah [PM]: Okay, meeting adjourned. Thanks everyone.
+
+---
