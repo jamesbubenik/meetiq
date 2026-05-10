@@ -86,6 +86,21 @@ The easiest way to run the application. Docker handles all dependencies includin
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Mac / Windows) or Docker Engine + Docker Compose plugin (Linux)
 - A local LLM server running on the host machine ([LM Studio](https://lmstudio.ai/), [Ollama](https://ollama.ai/), or any OpenAI-compatible endpoint)
 
+**Linux only — Docker socket permissions**
+
+If you see `permission denied while trying to connect to the Docker daemon socket`, your user does not have access to the Docker socket. Fix it by adding your user to the `docker` group:
+
+```bash
+sudo usermod -aG docker $USER
+newgrp docker          # apply without logging out, or log out and back in
+```
+
+Verify it worked:
+
+```bash
+docker info            # should succeed without sudo
+```
+
 ### 1. Clone and configure
 
 ```bash
