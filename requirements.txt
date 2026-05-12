@@ -8,3 +8,7 @@ numpy>=1.24.0
 requests>=2.31.0
 streamlit>=1.28.0
 rich>=13.0.0
+
+# Desktop launcher (system tray icon, Windows/macOS/Linux)
+pystray>=0.19.0
+Pillow>=9.0.0

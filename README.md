@@ -291,6 +291,43 @@ python -m src.cli listen                       # watch LISTEN/ for new audio fil
 
 ---
 
+## Windows Desktop App
+
+MeetIQ includes a system tray launcher that runs the dashboard as a native-feeling Windows application — with a taskbar icon you can pin, a tray icon for minimising, and no visible terminal window.
+
+### Quick setup (shortcut method)
+
+Requires a manual installation (see above) with `pip install -r requirements.txt`.
+
+```powershell
+.\create_shortcut.ps1
+```
+
+This places a **MeetIQ** shortcut on your Desktop.
+
+1. Double-click the shortcut — MeetIQ opens in your browser and a tray icon appears.
+2. Right-click the **MeetIQ** icon in the taskbar → **Pin to taskbar**.
+
+From then on, click the pinned icon to launch MeetIQ at any time. Closing the browser does **not** stop the server — use the tray icon menu → **Quit** to shut down completely.
+
+### Standalone executable (optional)
+
+Build a self-contained `MeetIQ.exe` that runs without a Python installation:
+
+```powershell
+.\build_windows.ps1
+```
+
+The output is `dist\MeetIQ\MeetIQ.exe`. Pin that executable to the taskbar using the same steps above. Pass `-Clean` to do a fresh build:
+
+```powershell
+.\build_windows.ps1 -Clean
+```
+
+> The first build takes several minutes and produces ~500 MB because it bundles Python, Streamlit, and all dependencies.
+
+---
+
 ## Configuration
 
 ### `config/settings.yml`
